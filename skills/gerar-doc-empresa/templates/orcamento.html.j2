@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Orçamento {{ numero }} — {{ empresa.nome }}</title>
+<style>{% include "_shared/styles.css" %}
+  :root {
+    --color-primary: {{ estilo.cor_primaria }};
+    --color-secondary: {{ estilo.cor_secundaria }};
+    --font-main: "{{ estilo.fonte_principal }}", system-ui, sans-serif;
+  }
+  .totais { margin-top: 12px; }
+  .totais td { border: none; padding: 4px 10px; }
+  .totais .label { text-align: right; }
+  .totais .valor { text-align: right; font-variant-numeric: tabular-nums; }
+  .totais .final { font-size: 1.2em; font-weight: 700; color: var(--color-primary); border-top: 2px solid var(--color-primary); }
+</style>
+</head>
+<body>
+
+<header class="doc-header">
+  {% if empresa.logo_path %}<img class="logo" src="{{ empresa.logo_path }}" alt="{{ empresa.nome }}">{% endif %}
+  <div class="right small muted">
+    <div><strong>Orçamento nº</strong> {{ numero }}</div>
+    <div>Validade: <strong>{{ validade }}</strong></div>
+    <div>{{ data_extenso }}</div>
+  </div>
+</header>
+
+<h1>Orçamento</h1>
+
+<table style="border: none; margin-bottom: 16px;">
+  <tr style="border: none;">
+    <td style="border: none; vertical-align: top; width: 50%;">
+      <strong>Cliente:</strong><br>
+      {{ cliente.nome }}<br>
+      {% if cliente.documento %}{{ cliente.documento }}<br>{% endif %}
+      {% if cliente.endereco %}<span class="small muted">{{ cliente.endereco }}</span>{% endif %}
+    </td>
+    <td style="border: none; vertical-align: top;">
+      <strong>Contato:</strong><br>
+      {% if cliente.contato %}{{ cliente.contato }}<br>{% endif %}
+      {% if cliente.email %}{{ cliente.email }}<br>{% endif %}
+      {% if cliente.telefone %}{{ cliente.telefone }}{% endif %}
+    </td>
+  </tr>
+</table>
+
+<h2>Itens</h2>
+<table>
+  <thead><tr><th>#</th><th>Descrição</th><th class="right">Qtd</th><th class="right">Valor unit.</th><th class="right">Valor total</th></tr></thead>
+  <tbody>
+    {% for item in itens %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td>{{ item.descricao }}</td>
+      <td class="right">{{ item.quantidade }}</td>
+      <td class="right">{{ item.valor_unitario|format_moeda }}</td>
+      <td class="right">{{ item.valor_total|format_moeda }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<table class="totais" style="width: 50%; margin-left: auto;">
+  <tr><td class="label">Subtotal:</td><td class="valor">{{ subtotal|format_moeda }}</td></tr>
+  {% if descontos %}<tr><td class="label">Descontos:</td><td class="valor">- {{ descontos|format_moeda }}</td></tr>{% endif %}
+  {% if impostos %}<tr><td class="label">Impostos:</td><td class="valor">+ {{ impostos|format_moeda }}</td></tr>{% endif %}
+  <tr class="final"><td class="label">Total:</td><td class="valor">{{ total|format_moeda }}</td></tr>
+</table>
+
+<h2>Condições</h2>
+<p><strong>Pagamento:</strong> {{ condicoes_pagamento }}</p>
+<p><strong>Prazo de entrega:</strong> {{ prazo_entrega }}</p>
+{% if observacoes %}<p><strong>Observações:</strong> {{ observacoes }}</p>{% endif %}
+
+<footer class="doc-footer">
+  {{ empresa.razao_social }} — CNPJ {{ empresa.cnpj }}<br>
+  {{ empresa.endereco }} · {{ empresa.telefone }} · {{ empresa.email }}
+</footer>
+
+</body>
+</html>

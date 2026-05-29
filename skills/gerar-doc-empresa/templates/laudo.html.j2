@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Laudo {{ numero }} — {{ empresa.nome }}</title>
+<style>{% include "_shared/styles.css" %}
+  :root {
+    --color-primary: {{ estilo.cor_primaria }};
+    --color-secondary: {{ estilo.cor_secundaria }};
+    --font-main: "{{ estilo.fonte_principal }}", system-ui, sans-serif;
+  }
+</style>
+</head>
+<body>
+
+<header class="doc-header">
+  {% if empresa.logo_path %}<img class="logo" src="{{ empresa.logo_path }}" alt="{{ empresa.nome }}">{% endif %}
+  <div class="right small muted">
+    <div><strong>Laudo nº</strong> {{ numero }}</div>
+    <div>{{ data_extenso }}</div>
+  </div>
+</header>
+
+<h1>{{ titulo }}</h1>
+<p class="muted">{{ subtitulo }}</p>
+
+<h2>1. Objeto</h2>
+<p>{{ objeto }}</p>
+
+<h2>2. Escopo</h2>
+<p>{{ escopo }}</p>
+
+<h2>3. Metodologia</h2>
+{{ metodologia }}
+
+<h2>4. Achados</h2>
+{% for achado in achados %}
+  <h3>4.{{ loop.index }} {{ achado.titulo }}</h3>
+  {{ achado.descricao }}
+{% endfor %}
+
+<h2>5. Conclusões</h2>
+{{ conclusoes }}
+
+<footer class="doc-footer">
+  <div>{{ doc_empresa.cidade_padrao }}, {{ data_extenso }}.</div>
+  <div style="margin-top: 60px;">
+    {% if doc_empresa.assinatura_path %}<img src="{{ doc_empresa.assinatura_path }}" style="height: 40px;"><br>{% endif %}
+    ____________________________<br>
+    <strong>{{ responsavel.nome }}</strong><br>
+    {{ responsavel.cargo }}
+  </div>
+  <div style="margin-top: 16px;">
+    {{ empresa.razao_social }} — CNPJ {{ empresa.cnpj }}<br>
+    {{ empresa.endereco }} · {{ empresa.telefone }} · {{ empresa.email }}
+  </div>
+</footer>
+
+</body>
+</html>

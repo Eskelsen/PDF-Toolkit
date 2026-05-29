@@ -1,0 +1,95 @@
+/* Estilos base compartilhados — importados pelos templates de cada skill.
+   Use variáveis CSS para herdar cores/fontes do pdf-toolkit.yaml via
+   substituição de placeholders Jinja2 no <style> de cada template. */
+
+:root {
+  --color-primary: #1B9CD8;
+  --color-secondary: #E03A3E;
+  --color-text: #222222;
+  --color-muted: #666666;
+  --color-border: #DDDDDD;
+  --color-bg-soft: #F7F7F7;
+  --font-main: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Courier New", monospace;
+}
+
+@page {
+  size: A4;
+  margin: 22mm 18mm;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-main);
+  color: var(--color-text);
+  font-size: 11pt;
+  line-height: 1.55;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+h1, h2, h3, h4 {
+  color: var(--color-primary);
+  margin: 1.2em 0 0.4em;
+  page-break-after: avoid;
+}
+
+h1 { font-size: 22pt; font-weight: 800; }
+h2 { font-size: 15pt; font-weight: 700; border-bottom: 1px solid var(--color-border); padding-bottom: 4px; }
+h3 { font-size: 12pt; font-weight: 600; }
+
+p { margin: 0.4em 0 0.8em; }
+
+a { color: var(--color-primary); text-decoration: none; }
+
+code, pre { font-family: var(--font-mono); font-size: 0.92em; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1em 0;
+  page-break-inside: avoid;
+}
+
+th, td {
+  border: 1px solid var(--color-border);
+  padding: 6px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: var(--color-bg-soft);
+  font-weight: 600;
+}
+
+.muted { color: var(--color-muted); }
+.small { font-size: 0.85em; }
+.right { text-align: right; }
+.center { text-align: center; }
+
+.page-break { page-break-before: always; }
+
+header.doc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--color-primary);
+  margin-bottom: 20px;
+}
+
+header.doc-header img.logo { max-height: 48px; }
+
+footer.doc-footer {
+  margin-top: 32px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.82em;
+  color: var(--color-muted);
+  text-align: center;
+}

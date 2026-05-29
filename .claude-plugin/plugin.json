@@ -1,0 +1,12 @@
+{
+  "name": "pdf-toolkit",
+  "version": "0.1.0",
+  "description": "Gera documentos PDF (laudos, relatórios, orçamentos, propostas, currículos e provas científico-filosóficas) a partir de templates Jinja2 e configuração da empresa em pdf-toolkit.yaml.",
+  "author": {
+    "name": "Eskelsen",
+    "url": "https://github.com/Eskelsen"
+  },
+  "homepage": "https://github.com/Eskelsen/pdf-toolkit",
+  "license": "MIT",
+  "keywords": ["pdf", "jinja2", "chromium", "relatorio", "curriculo", "documento"]
+}

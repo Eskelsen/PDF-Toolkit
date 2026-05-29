@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>{{ curriculo.nome_completo }} — Currículo</title>
+<style>{% include "_shared/styles.css" %}
+  :root {
+    --color-primary: {{ estilo.cor_primaria }};
+    --color-secondary: {{ estilo.cor_secundaria }};
+    --font-main: "{{ estilo.fonte_principal }}", system-ui, sans-serif;
+  }
+  @page { margin: 14mm 14mm; }
+  body { font-size: 10pt; }
+  .cv {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 22px;
+  }
+  .cv aside {
+    background: var(--color-primary);
+    color: white;
+    padding: 22px 18px;
+    border-radius: 8px;
+  }
+  .cv aside h2 { color: white; border-bottom: 1px solid rgba(255,255,255,0.3); font-size: 12pt; margin-top: 18px; }
+  .cv aside .foto { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 14px; }
+  .cv aside .contato p { margin: 4px 0; font-size: 9pt; }
+  .cv aside ul { padding-left: 18px; margin: 6px 0; }
+  .cv main h1 { font-size: 22pt; margin-top: 0; }
+  .cv main .resumo { font-style: italic; color: var(--color-muted); }
+  .cv main h2 { margin-top: 18px; }
+  .exp { margin-bottom: 14px; page-break-inside: avoid; }
+  .exp .header { display: flex; justify-content: space-between; align-items: baseline; }
+  .exp .cargo { font-weight: 700; color: var(--color-text); }
+  .exp .empresa { color: var(--color-primary); }
+  .exp .periodo { font-size: 9pt; color: var(--color-muted); }
+  .exp ul { margin: 4px 0 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+
+<div class="cv">
+  <aside>
+    {% if curriculo.foto_path %}<img class="foto" src="{{ curriculo.foto_path }}" alt="">{% endif %}
+
+    <div class="contato">
+      <h2>Contato</h2>
+      {% if curriculo.email %}<p>{{ curriculo.email }}</p>{% endif %}
+      {% if curriculo.telefone %}<p>{{ curriculo.telefone }}</p>{% endif %}
+      {% if curriculo.linkedin %}<p>{{ curriculo.linkedin }}</p>{% endif %}
+      {% if curriculo.github %}<p>{{ curriculo.github }}</p>{% endif %}
+    </div>
+
+    {% if habilidades.tecnicas %}
+    <h2>Habilidades</h2>
+    <ul>{% for h in habilidades.tecnicas %}<li>{{ h }}</li>{% endfor %}</ul>
+    {% endif %}
+
+    {% if habilidades.idiomas %}
+    <h2>Idiomas</h2>
+    <ul>{% for i in habilidades.idiomas %}<li>{{ i.nome }} — {{ i.nivel }}</li>{% endfor %}</ul>
+    {% endif %}
+  </aside>
+
+  <main>
+    <h1>{{ curriculo.nome_completo }}</h1>
+    {% if resumo %}<p class="resumo">{{ resumo }}</p>{% endif %}
+
+    {% if experiencias %}
+    <h2>Experiência profissional</h2>
+    {% for e in experiencias %}
+    <div class="exp">
+      <div class="header">
+        <div><span class="cargo">{{ e.cargo }}</span> · <span class="empresa">{{ e.empresa }}</span></div>
+        <div class="periodo">{{ e.periodo }}</div>
+      </div>
+      {% if e.descricao %}<p>{{ e.descricao }}</p>{% endif %}
+      {% if e.realizacoes %}<ul>{% for r in e.realizacoes %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if formacao %}
+    <h2>Formação</h2>
+    {% for f in formacao %}
+    <div class="exp">
+      <div class="header">
+        <div><span class="cargo">{{ f.curso }}</span> · <span class="empresa">{{ f.instituicao }}</span></div>
+        <div class="periodo">{{ f.periodo }}</div>
+      </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if projetos %}
+    <h2>Projetos</h2>
+    {% for p in projetos %}
+    <div class="exp">
+      <div class="cargo">{{ p.nome }}{% if p.link %} — <a href="{{ p.link }}">{{ p.link }}</a>{% endif %}</div>
+      <p>{{ p.descricao }}</p>
+    </div>
+    {% endfor %}
+    {% endif %}
+  </main>
+</div>
+
+</body>
+</html>

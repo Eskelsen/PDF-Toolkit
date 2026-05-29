@@ -1,0 +1,18 @@
+{
+  "name": "eskelsen-marketplace",
+  "owner": {
+    "name": "Eskelsen",
+    "url": "https://github.com/Eskelsen"
+  },
+  "description": "Plugins próprios — geração de documentos PDF e utilitários.",
+  "plugins": [
+    {
+      "name": "pdf-toolkit",
+      "source": "./",
+      "description": "Gera documentos PDF a partir de templates Jinja2 e config da empresa.",
+      "version": "0.1.0",
+      "category": "documentation",
+      "keywords": ["pdf", "jinja2", "chromium"]
+    }
+  ]
+}

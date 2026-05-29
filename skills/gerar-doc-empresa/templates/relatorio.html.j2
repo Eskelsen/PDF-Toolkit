@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>{{ titulo }} — {{ empresa.nome }}</title>
+<style>{% include "_shared/styles.css" %}
+  :root {
+    --color-primary: {{ estilo.cor_primaria }};
+    --color-secondary: {{ estilo.cor_secundaria }};
+    --font-main: "{{ estilo.fonte_principal }}", system-ui, sans-serif;
+  }
+</style>
+</head>
+<body>
+
+<header class="doc-header">
+  {% if empresa.logo_path %}<img class="logo" src="{{ empresa.logo_path }}" alt="{{ empresa.nome }}">{% endif %}
+  <div class="right small muted">
+    <div><strong>Relatório nº</strong> {{ numero }}</div>
+    <div>Período: <strong>{{ periodo }}</strong></div>
+    <div>{{ data_extenso }}</div>
+  </div>
+</header>
+
+<h1>{{ titulo }}</h1>
+{% if subtitulo %}<p class="muted">{{ subtitulo }}</p>{% endif %}
+
+<h2>Sumário executivo</h2>
+{{ sumario_executivo }}
+
+<h2>Objetivos</h2>
+<ul>{% for o in objetivos %}<li>{{ o }}</li>{% endfor %}</ul>
+
+<h2>Atividades realizadas</h2>
+{% for ativ in atividades %}
+  <h3>{{ ativ.titulo }}</h3>
+  {{ ativ.descricao }}
+{% endfor %}
+
+<h2>Resultados</h2>
+{% if resultados_tabela %}
+<table>
+  <thead><tr>{% for h in resultados_tabela.cabecalho %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in resultados_tabela.linhas %}<tr>{% for c in row %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table>
+{% endif %}
+{{ resultados_texto }}
+
+<h2>Próximos passos</h2>
+<ul>{% for p in proximos_passos %}<li>{{ p }}</li>{% endfor %}</ul>
+
+<footer class="doc-footer">
+  {{ empresa.razao_social }} — CNPJ {{ empresa.cnpj }} · {{ empresa.email }}
+</footer>
+
+</body>
+</html>

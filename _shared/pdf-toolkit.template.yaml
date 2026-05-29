@@ -1,0 +1,40 @@
+# Copie este arquivo para a raiz do seu projeto como `pdf-toolkit.yaml`
+# e preencha com os dados da sua empresa / perfil.
+
+empresa:
+  nome: "Sua Empresa LTDA"
+  razao_social: "Razão Social Completa LTDA"
+  cnpj: "00.000.000/0001-00"
+  endereco: "Rua Exemplo, 123 — Bairro, Cidade/UF, CEP 00000-000"
+  telefone: "+55 (00) 00000-0000"
+  email: "contato@empresa.com.br"
+  site: "https://empresa.com.br"
+  logo_path: "assets/logo.png"            # caminho relativo à raiz do projeto
+
+estilo:
+  cor_primaria: "#1B9CD8"
+  cor_secundaria: "#E03A3E"
+  cor_texto: "#222222"
+  fonte_principal: "Inter"
+  fonte_codigo: "JetBrains Mono"
+
+# Configurações específicas por skill
+doc_empresa:
+  responsavel_padrao: "Nome Sobrenome"
+  cargo_padrao: "Diretor"
+  assinatura_path: "assets/assinatura.png"
+  cidade_padrao: "São Paulo"
+
+curriculo:
+  nome_completo: "Seu Nome Completo"
+  foto_path: "assets/foto.png"
+  email: "voce@exemplo.com"
+  telefone: "+55 (00) 00000-0000"
+  linkedin: "https://linkedin.com/in/seu-perfil"
+  github: "https://github.com/seu-usuario"
+  tema: "moderno"   # moderno | classico | minimalista
+
+prova:
+  autor: "Seu Nome"
+  afiliacao: "Instituição (opcional)"
+  estilo_citacao: "abnt"   # abnt | apa | chicago
