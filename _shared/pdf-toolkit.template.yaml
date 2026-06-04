@@ -14,9 +14,17 @@ empresa:
 estilo:
   cor_primaria: "#1B9CD8"
   cor_secundaria: "#E03A3E"
-  cor_texto: "#222222"
-  fonte_principal: "Inter"
+  cor_texto: "#1a1a1a"
+  fonte_principal: "Inter"               # bundled em _shared/fonts/
   fonte_codigo: "JetBrains Mono"
+  # 5 cores que aparecem como bloquinhos na capa de relatórios/propostas.
+  # Padrão = paleta do toolkit; sobrescreva pelas cores da sua marca.
+  blocos_capa:
+    - "#E03A3E"
+    - "#F4C20D"
+    - "#3FA535"
+    - "#1B9CD8"
+    - "#8E44AD"
 
 # Configurações específicas por skill
 doc_empresa:
@@ -27,12 +35,14 @@ doc_empresa:
 
 curriculo:
   nome_completo: "Seu Nome Completo"
-  foto_path: "assets/foto.png"
+  titulo_profissional: "Seu Cargo / Especialidade"   # usado no tema classico
+  cidade_uf: "São Paulo – SP"                        # usado no tema classico
+  foto_path: "assets/foto.png"                       # usado no tema moderno
   email: "voce@exemplo.com"
   telefone: "+55 (00) 00000-0000"
   linkedin: "https://linkedin.com/in/seu-perfil"
   github: "https://github.com/seu-usuario"
-  tema: "moderno"   # moderno | classico | minimalista
+  tema: "moderno"   # moderno | classico
 
 prova:
   autor: "Seu Nome"

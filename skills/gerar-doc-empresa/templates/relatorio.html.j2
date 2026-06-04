@@ -3,51 +3,98 @@
 <head>
 <meta charset="utf-8">
 <title>{{ titulo }} — {{ empresa.nome }}</title>
-<style>{% include "_shared/styles.css" %}
-  :root {
-    --color-primary: {{ estilo.cor_primaria }};
-    --color-secondary: {{ estilo.cor_secundaria }};
-    --font-main: "{{ estilo.fonte_principal }}", system-ui, sans-serif;
-  }
-</style>
+<style>{% include "_shared/styles.css" %}</style>
 </head>
 <body>
 
-<header class="doc-header">
+{# ---------- Capa ---------- #}
+<div class="cover">
   {% if empresa.logo_path %}<img class="logo" src="{{ empresa.logo_path }}" alt="{{ empresa.nome }}">{% endif %}
-  <div class="right small muted">
-    <div><strong>Relatório nº</strong> {{ numero }}</div>
-    <div>Período: <strong>{{ periodo }}</strong></div>
-    <div>{{ data_extenso }}</div>
+  <div class="title-area">
+    <div class="blocks">
+      {% for c in estilo.blocos_capa %}<span style="background:{{ c }}"></span>{% endfor %}
+    </div>
+    <h1 class="cover-title">{{ titulo }}</h1>
+    {% if subtitulo %}<div class="subtitle">{{ subtitulo }}</div>{% endif %}
   </div>
-</header>
+  <div class="meta">
+    <div class="kind">{{ kind|default("Relatório") }} nº {{ numero }}</div>
+    {% if periodo %}<div class="lines">Período: {{ periodo }}</div>{% endif %}
+    <div class="lines">Gerado em {{ data_extenso }}</div>
+    <div class="company">{{ empresa.razao_social }}</div>
+  </div>
+</div>
 
-<h1>{{ titulo }}</h1>
-{% if subtitulo %}<p class="muted">{{ subtitulo }}</p>{% endif %}
-
-<h2>Sumário executivo</h2>
-{{ sumario_executivo }}
-
-<h2>Objetivos</h2>
-<ul>{% for o in objetivos %}<li>{{ o }}</li>{% endfor %}</ul>
-
-<h2>Atividades realizadas</h2>
-{% for ativ in atividades %}
-  <h3>{{ ativ.titulo }}</h3>
-  {{ ativ.descricao }}
-{% endfor %}
-
-<h2>Resultados</h2>
-{% if resultados_tabela %}
-<table>
-  <thead><tr>{% for h in resultados_tabela.cabecalho %}<th>{{ h }}</th>{% endfor %}</tr></thead>
-  <tbody>{% for row in resultados_tabela.linhas %}<tr>{% for c in row %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody>
-</table>
+{# ---------- Sumário ---------- #}
+{% if sections %}
+<div class="toc">
+  <h2>Sumário</h2>
+  <ul>
+    {% for s in sections %}
+    <li><span class="num">{{ "%02d"|format(loop.index) }}</span>{{ s }}</li>
+    {% endfor %}
+  </ul>
+</div>
 {% endif %}
-{{ resultados_texto }}
 
-<h2>Próximos passos</h2>
-<ul>{% for p in proximos_passos %}<li>{{ p }}</li>{% endfor %}</ul>
+{# ---------- 01 Sumário executivo ---------- #}
+<section class="numbered first">
+  <h2 class="section-title"><span class="num">01</span>Sumário executivo</h2>
+  <div class="lead">{{ sumario_executivo|safe }}</div>
+
+  {% if kpis %}
+  <div class="kpi-grid">
+    {% for k in kpis %}
+    <div class="kpi">
+      <div class="label">{{ k.label }}</div>
+      <div class="value">{{ k.value }}</div>
+      {% if k.hint %}<div class="hint">{{ k.hint }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+
+{# ---------- 02 Objetivos ---------- #}
+{% if objetivos %}
+<section class="numbered">
+  <h2 class="section-title"><span class="num">02</span>Objetivos</h2>
+  <ul>{% for o in objetivos %}<li>{{ o }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+{# ---------- 03 Atividades realizadas ---------- #}
+{% if atividades %}
+<section class="numbered">
+  <h2 class="section-title"><span class="num">03</span>Atividades realizadas</h2>
+  {% for ativ in atividades %}
+    <h3>{{ ativ.titulo }}</h3>
+    {{ ativ.descricao|safe }}
+  {% endfor %}
+</section>
+{% endif %}
+
+{# ---------- 04 Resultados ---------- #}
+{% if resultados_tabela or resultados_texto %}
+<section class="numbered">
+  <h2 class="section-title"><span class="num">04</span>Resultados</h2>
+  {% if resultados_tabela %}
+  <table>
+    <thead><tr>{% for h in resultados_tabela.cabecalho %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in resultados_tabela.linhas %}<tr>{% for c in row %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table>
+  {% endif %}
+  {% if resultados_texto %}{{ resultados_texto|safe }}{% endif %}
+</section>
+{% endif %}
+
+{# ---------- 05 Próximos passos ---------- #}
+{% if proximos_passos %}
+<section class="numbered">
+  <h2 class="section-title"><span class="num">05</span>Próximos passos</h2>
+  <ul>{% for p in proximos_passos %}<li>{{ p }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
 
 <footer class="doc-footer">
   {{ empresa.razao_social }} — CNPJ {{ empresa.cnpj }} · {{ empresa.email }}

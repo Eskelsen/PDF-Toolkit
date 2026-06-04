@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>{{ curriculo.nome_completo }} — Currículo</title>
+<style>
+  /* Tema "classico" — coluna única, tipografia serif estilo LaTeX/Computer Modern.
+     Não usa o styles.css compartilhado: identidade visual é própria, sem cor primária. */
+  @page { size: A4; margin: 25mm 28mm; }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: "Latin Modern Roman", "Computer Modern Serif", "Linux Libertine",
+                 "Liberation Serif", Georgia, "Times New Roman", serif;
+    color: #1a1a1a;
+    font-size: 12pt;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  a { color: #0040c0; }
+
+  header.cv-header {
+    text-align: center;
+    margin-bottom: 18pt;
+  }
+  header.cv-header h1 {
+    font-size: 28pt;
+    font-weight: 400;
+    margin: 0 0 10pt;
+    line-height: 1.1;
+    letter-spacing: 0.2pt;
+  }
+  header.cv-header .titulo {
+    font-size: 13pt;
+    margin: 0 0 3pt;
+  }
+  header.cv-header .local {
+    font-size: 12pt;
+    margin: 0 0 3pt;
+  }
+  header.cv-header .contato {
+    font-size: 12pt;
+    margin: 0;
+  }
+
+  p.resumo {
+    text-align: justify;
+    hyphens: auto;
+    margin: 0 0 16pt;
+  }
+
+  h2 {
+    font-size: 12pt;
+    font-weight: 700;
+    margin: 18pt 0 6pt;
+    page-break-after: avoid;
+  }
+  h2 + p, h2 + .exp, h2 + .form { margin-top: 0; }
+
+  p.linha-corrida { margin: 0 0 6pt; }
+
+  .exp {
+    margin: 0 0 12pt;
+    page-break-inside: avoid;
+  }
+  .exp .titulo-projeto {
+    font-size: 12pt;
+    margin: 0 0 2pt;
+  }
+  .exp .meta {
+    font-size: 10.5pt;
+    line-height: 1.4;
+    color: #1a1a1a;
+    margin: 0 0 1pt;
+  }
+  .exp .meta strong { font-weight: 700; }
+
+  .form {
+    margin: 0 0 10pt;
+    page-break-inside: avoid;
+  }
+  .form .curso { margin: 0; }
+  .form .instituicao { margin: 0; }
+</style>
+</head>
+<body>
+
+<header class="cv-header">
+  <h1>{{ curriculo.nome_completo }}</h1>
+  {% if curriculo.titulo_profissional %}<div class="titulo">{{ curriculo.titulo_profissional }}</div>{% endif %}
+  {% if curriculo.cidade_uf %}<div class="local">{{ curriculo.cidade_uf }}</div>{% endif %}
+  <div class="contato">
+    {% if curriculo.email %}{{ curriculo.email }}{% endif %}
+    {% if curriculo.email and curriculo.telefone %} / {% endif %}
+    {% if curriculo.telefone %}<a href="tel:{{ curriculo.telefone|replace(' ', '')|replace('(', '')|replace(')', '')|replace('-', '') }}">{{ curriculo.telefone }}</a>{% endif %}
+  </div>
+</header>
+
+{% if resumo %}
+<p class="resumo">{{ resumo }}</p>
+{% endif %}
+
+{% if habilidades.tecnicas %}
+<h2>Tecnologias</h2>
+<p class="linha-corrida">{{ habilidades.tecnicas|join(", ") }}.</p>
+{% endif %}
+
+{% if habilidades.soft %}
+<h2>Habilidades</h2>
+<p class="linha-corrida">{{ habilidades.soft|join(", ") }}.</p>
+{% endif %}
+
+{% if experiencias %}
+<h2>{{ titulo_experiencias|default("Últimos projetos") }}</h2>
+{% for e in experiencias %}
+<div class="exp">
+  <div class="titulo-projeto">
+    {{ e.cargo }}{% if e.empresa and not e.cargo.endswith(e.empresa) %}{% if e.cargo.find(e.empresa) == -1 %}{% endif %}{% endif %}{% if e.periodo %} ({{ e.periodo }}){% endif %}.
+  </div>
+  {% if e.tipo_contrato or e.empresa %}
+  <div class="meta">{% if e.tipo_contrato %}{{ e.tipo_contrato }}{% if not e.tipo_contrato.endswith('.') %}.{% endif %}{% endif %}{% if e.empresa %} {{ e.empresa }}.{% endif %}</div>
+  {% endif %}
+  {% if e.tecnologias %}
+  <div class="meta"><strong>Tecnologias:</strong> {{ e.tecnologias }}{% if not e.tecnologias.endswith('.') %}.{% endif %}</div>
+  {% endif %}
+  {% if e.descricao %}
+  <div class="meta"><strong>Descrição:</strong> {{ e.descricao }}{% if not e.descricao.endswith('.') %}.{% endif %}</div>
+  {% endif %}
+  {% if e.realizacoes %}
+  <div class="meta"><strong>Realizações:</strong> {{ e.realizacoes|join("; ") }}.</div>
+  {% endif %}
+</div>
+{% endfor %}
+{% endif %}
+
+{% if projetos %}
+<h2>Projetos</h2>
+{% for p in projetos %}
+<div class="exp">
+  <div class="titulo-projeto">{{ p.nome }}{% if p.periodo %} ({{ p.periodo }}){% endif %}.</div>
+  {% if p.descricao %}<div class="meta">{{ p.descricao }}</div>{% endif %}
+  {% if p.link %}<div class="meta">Projeto visível em: <a href="{{ p.link }}">{{ p.link }}</a></div>{% endif %}
+</div>
+{% endfor %}
+{% endif %}
+
+{% if formacao %}
+<h2>Formação</h2>
+{% for f in formacao %}
+<div class="form">
+  <p class="curso">{{ f.curso }}.</p>
+  <p class="instituicao">{{ f.instituicao }}{% if f.cidade_uf %} – {{ f.cidade_uf }}{% endif %}.{% if f.periodo %} ({{ f.periodo }}).{% endif %}</p>
+</div>
+{% endfor %}
+{% endif %}
+
+{% if habilidades.idiomas %}
+<h2>Idiomas</h2>
+<p class="linha-corrida">
+  {% for i in habilidades.idiomas %}{{ i.nome }} ({{ i.nivel }}){% if not loop.last %}, {% endif %}{% endfor %}.
+</p>
+{% endif %}
+
+</body>
+</html>

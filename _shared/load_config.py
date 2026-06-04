@@ -23,14 +23,29 @@ def find_config(start: Path | None = None) -> Path:
     )
 
 
+SHARED_DIR = Path(__file__).resolve().parent
+FONTS_DIR = SHARED_DIR / "fonts"
+
+DEFAULT_BLOCOS_CAPA = ["#E03A3E", "#F4C20D", "#3FA535", "#1B9CD8", "#8E44AD"]
+
+
 def load_config(start: Path | None = None) -> dict:
-    """Carrega a config como dict. Adiciona `_project_dir` e `_assets_dir`
-    apontando para a raiz do projeto e para a pasta assets/, respectivamente."""
+    """Carrega a config como dict. Adiciona caminhos resolvidos:
+    - `_project_dir`   raiz do projeto consumidor
+    - `_assets_dir`    pasta `assets/` do projeto consumidor
+    - `_fonts_dir`     pasta de fontes bundled (`_shared/fonts/` do plugin)
+
+    Também garante `estilo.blocos_capa` com 5 cores default se ausente."""
     cfg_path = find_config(start)
     data = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
     project_dir = cfg_path.parent
     data["_project_dir"] = str(project_dir)
     data["_assets_dir"] = str(project_dir / "assets")
+    data["_fonts_dir"] = str(FONTS_DIR)
+
+    estilo = data.setdefault("estilo", {})
+    estilo.setdefault("blocos_capa", list(DEFAULT_BLOCOS_CAPA))
+
     return data
 
 

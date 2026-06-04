@@ -19,6 +19,7 @@ consumidor.
 | `relatorio`  | Relatório executivo, de progresso ou de status           | `relatorio.html.j2`    |
 | `orcamento`  | Cotação de preços com itens, valores, totais             | `orcamento.html.j2`    |
 | `proposta`   | Proposta comercial / técnica, com escopo e condições     | `proposta.html.j2`     |
+| `documento`  | Documentação técnica / manual livre a partir de markdown | `documento.html.j2`    |
 
 ## Pré-requisitos no projeto consumidor
 
@@ -53,6 +54,64 @@ projeto e pause aguardando o usuário preencher.
 5. **Converter HTML → PDF**:
    `python ${CLAUDE_PLUGIN_ROOT}/_shared/render_pdf.py out/<slug>.html out/<slug>.pdf`
 6. **Reportar**: caminhos dos dois arquivos + resumo dos dados principais.
+
+## Contexto Jinja2 esperado
+
+Além dos campos específicos de cada sub-tipo, o contexto deve conter:
+
+- **`fonts_dir`** — caminho absoluto para `_shared/fonts/`. Já vem em
+  `config["_fonts_dir"]` retornado por `load_config.py`. **Obrigatório**
+  para `@font-face` da Inter funcionar nos templates editoriais.
+- **`empresa`, `estilo`, `doc_empresa`** — vindos do `pdf-toolkit.yaml`.
+  `estilo.blocos_capa` é uma lista de 5 cores hex para os bloquinhos da capa
+  (default já populado por `load_config.py`).
+
+Para os templates **`relatorio`** e **`proposta`** (que têm capa editorial):
+
+- **`titulo`** — h1 grande na capa (44pt).
+- **`subtitulo`** — sublinha abaixo do título.
+- **`numero`**, **`data_extenso`** — entram no bloco meta da capa.
+- **`kind`** *(opcional)* — rótulo do tipo de documento (ex: `"Relatório consolidado"`).
+- **`sections`** *(opcional)* — lista de strings para o sumário (TOC).
+  Se omitido, a página de sumário é suprimida.
+
+Adicional para **`relatorio`**:
+
+- **`kpis`** *(opcional)* — lista de `{label, value, hint?}` para os cards
+  de KPI no sumário executivo.
+
+## Filtros Jinja2 necessários
+
+`orcamento` e `proposta` usam **`format_moeda`** — registrar no Environment
+antes de renderizar, por exemplo:
+
+```python
+def format_moeda(v): return f"R$ {float(v):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+env.filters["format_moeda"] = format_moeda
+```
+
+## Sub-tipo `documento` (markdown livre)
+
+Para documentação técnica longa que já está em markdown, use `documento.html.j2`.
+Ele aceita um campo `body_html` com o markdown já convertido para HTML, mais os
+campos editoriais da capa (`titulo`, `subtitulo`, `kind`, `autor`, `sections`).
+
+O fluxo recomendado:
+
+1. Extrair `# Título` (primeiro H1) → vira `titulo` da capa.
+2. Extrair primeiro blockquote `> ...` → vira `subtitulo`.
+3. Extrair todos os `## ...` → lista `sections` para o TOC.
+4. Converter o restante via `markdown.markdown(..., extensions=["tables", "sane_lists", "fenced_code"])` → `body_html`.
+5. Renderizar `documento.html.j2`.
+
+No corpo, o template aplica:
+- `h1` do markdown (sub-partes / "PARTE I, PARTE II") vira página banner.
+- `h2` vira seção numerada com page-break.
+- `h3/h4` ficam como subtítulos.
+- Tabelas, listas, blockquotes, pre/code, hr — todos estilizados.
+
+O campo `empresa` é opcional (sem ele, a capa fica sem logo, com bloquinhos +
+título + meta apenas).
 
 ## Convenções
 

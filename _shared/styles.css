@@ -1,22 +1,45 @@
-/* Estilos base compartilhados — importados pelos templates de cada skill.
-   Use variáveis CSS para herdar cores/fontes do pdf-toolkit.yaml via
-   substituição de placeholders Jinja2 no <style> de cada template. */
+/* Design system compartilhado dos templates do pdf-toolkit.
+   Importado em cada .html.j2 via {{ "{% include \"_shared/styles.css\" %}" }}.
+
+   Variáveis Jinja2 esperadas no contexto:
+   - estilo.cor_primaria, estilo.cor_secundaria, estilo.cor_texto
+   - estilo.fonte_principal       (default: Inter)
+   - estilo.blocos_capa           (lista de 5 cores hex para a capa)
+   - fonts_dir                    (path absoluto para _shared/fonts/) */
+
+{% if fonts_dir is defined and fonts_dir %}
+@font-face {
+  font-family: "Inter"; font-style: normal; font-weight: 400;
+  src: url("{{ fonts_dir }}/Inter-Regular.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Inter"; font-style: normal; font-weight: 600;
+  src: url("{{ fonts_dir }}/Inter-SemiBold.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Inter"; font-style: normal; font-weight: 700;
+  src: url("{{ fonts_dir }}/Inter-Bold.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Inter"; font-style: normal; font-weight: 800;
+  src: url("{{ fonts_dir }}/Inter-ExtraBold.ttf") format("truetype");
+}
+{% endif %}
 
 :root {
-  --color-primary: #1B9CD8;
-  --color-secondary: #E03A3E;
-  --color-text: #222222;
+  --color-primary: {{ estilo.cor_primaria|default("#1B9CD8") }};
+  --color-secondary: {{ estilo.cor_secundaria|default("#E03A3E") }};
+  --color-text: {{ estilo.cor_texto|default("#1a1a1a") }};
   --color-muted: #666666;
-  --color-border: #DDDDDD;
-  --color-bg-soft: #F7F7F7;
-  --font-main: "Inter", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", "Courier New", monospace;
+  --color-border: #d8d8d8;
+  --color-border-soft: #eeeeee;
+  --color-bg-soft: #f3f3f3;
+  --color-bg-card: #f7f9fb;
+  --font-main: "{{ estilo.fonte_principal|default('Inter') }}", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "{{ estilo.fonte_codigo|default('JetBrains Mono') }}", "Menlo", "Consolas", monospace;
 }
 
-@page {
-  size: A4;
-  margin: 22mm 18mm;
-}
+@page { size: A4; margin: 22mm 20mm; }
 
 * { box-sizing: border-box; }
 
@@ -25,54 +48,76 @@ html, body {
   padding: 0;
   font-family: var(--font-main);
   color: var(--color-text);
-  font-size: 11pt;
+  font-size: 10.5pt;
   line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
 
+p { margin: 0 0 10px; }
+strong { font-weight: 700; }
+a { color: var(--color-primary); text-decoration: none; }
+
 h1, h2, h3, h4 {
-  color: var(--color-primary);
+  color: var(--color-text);
   margin: 1.2em 0 0.4em;
   page-break-after: avoid;
 }
 
-h1 { font-size: 22pt; font-weight: 800; }
-h2 { font-size: 15pt; font-weight: 700; border-bottom: 1px solid var(--color-border); padding-bottom: 4px; }
-h3 { font-size: 12pt; font-weight: 600; }
+h1 { font-size: 22pt; font-weight: 800; line-height: 1.1; }
+h2 {
+  font-size: 15pt; font-weight: 700;
+  border-bottom: 1px solid var(--color-border-soft);
+  padding-bottom: 4px;
+}
+h3 { font-size: 12pt; font-weight: 700; margin: 18px 0 6px; }
 
-p { margin: 0.4em 0 0.8em; }
+code, .mono {
+  font-family: var(--font-mono);
+  background: #f1f1f1;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 9.5pt;
+}
 
-a { color: var(--color-primary); text-decoration: none; }
-
-code, pre { font-family: var(--font-mono); font-size: 0.92em; }
-
+/* ---------- Tabelas ---------- */
 table {
   width: 100%;
   border-collapse: collapse;
-  margin: 1em 0;
-  page-break-inside: avoid;
+  margin: 10px 0 18px;
+  font-size: 9.5pt;
 }
-
-th, td {
-  border: 1px solid var(--color-border);
-  padding: 6px 10px;
+thead { display: table-header-group; }
+tr { page-break-inside: avoid; }
+thead th {
   text-align: left;
-  vertical-align: top;
-}
-
-th {
+  padding: 8px 10px;
   background: var(--color-bg-soft);
+  border-bottom: 1px solid var(--color-border);
+  font-size: 8.5pt;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #555;
   font-weight: 600;
 }
+tbody td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--color-border-soft);
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: 1px solid var(--color-border); }
+.num-cell, td.right, th.right { text-align: right; font-variant-numeric: tabular-nums; }
+td.center, th.center { text-align: center; }
 
+/* ---------- Utilitários ---------- */
 .muted { color: var(--color-muted); }
-.small { font-size: 0.85em; }
+.small { font-size: 9pt; }
 .right { text-align: right; }
 .center { text-align: center; }
-
 .page-break { page-break-before: always; }
 
+/* ---------- Header / footer simples (laudo, orcamento) ---------- */
 header.doc-header {
   display: flex;
   align-items: center;
@@ -80,16 +125,201 @@ header.doc-header {
   gap: 16px;
   padding-bottom: 12px;
   border-bottom: 2px solid var(--color-primary);
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
-
 header.doc-header img.logo { max-height: 48px; }
 
 footer.doc-footer {
   margin-top: 32px;
   padding-top: 10px;
-  border-top: 1px solid var(--color-border);
-  font-size: 0.82em;
+  border-top: 1px solid var(--color-border-soft);
+  font-size: 9pt;
   color: var(--color-muted);
   text-align: center;
+}
+
+/* ===========================================================
+   Layout editorial (capa + TOC + seções numeradas)
+   Usado por templates longos (relatorio, proposta).
+   =========================================================== */
+
+/* ---------- Capa ----------
+   Layout: logo no topo, meta no rodapé, bloco título flutuando entre eles
+   ancorado no rodapé — assim títulos de 1 a 4 linhas ficam bem mesmo
+   sem mexer no CSS. */
+.cover {
+  page-break-after: always;
+  height: 253mm;
+  position: relative;
+  padding: 0;
+}
+.cover .logo {
+  position: absolute;
+  top: 0; left: 0;
+  width: 55mm;
+  height: auto;
+}
+.cover .title-area {
+  position: absolute;
+  bottom: 54mm; left: 0; right: 0;
+}
+.cover .blocks { margin-bottom: 12mm; }
+.cover .blocks span {
+  display: inline-block;
+  width: 10px; height: 10px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.cover h1.cover-title {
+  font-size: 44pt;
+  font-weight: 800;
+  line-height: 1.05;
+  margin: 0;
+  color: #111;
+  border: none;
+  padding: 0;
+}
+.cover .subtitle {
+  margin-top: 10mm;
+  font-size: 14pt;
+  color: #444;
+  font-weight: 400;
+}
+.cover .meta {
+  position: absolute;
+  bottom: 0; left: 0;
+  border-top: 2px solid #111;
+  padding-top: 8px;
+  width: 90mm;
+}
+.cover .meta .kind { font-weight: 700; font-size: 9.5pt; }
+.cover .meta .lines { font-size: 9.5pt; color: #333; }
+.cover .meta .company {
+  color: var(--color-secondary);
+  font-weight: 600;
+  font-size: 9.5pt;
+  margin-top: 4px;
+}
+
+/* ---------- Sumário / TOC ---------- */
+.toc { page-break-after: always; }
+.toc h2 {
+  font-size: 22pt;
+  font-weight: 800;
+  margin: 0 0 18px;
+  border: none;
+  padding: 0;
+  color: var(--color-text);
+}
+.toc ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.toc li {
+  padding: 8px 0;
+  border-bottom: 1px dotted #ccc;
+  font-size: 11pt;
+}
+.toc li .num {
+  color: #aaa;
+  font-weight: 700;
+  margin-right: 10px;
+}
+
+/* ---------- Seções numeradas ---------- */
+section.numbered {
+  page-break-before: always;
+  padding-top: 2mm;
+}
+section.numbered.first { page-break-before: auto; }
+h2.section-title {
+  font-size: 22pt;
+  font-weight: 800;
+  margin: 0 0 18px;
+  line-height: 1.1;
+  border: none;
+  padding: 0;
+  color: var(--color-text);
+  page-break-after: avoid;
+}
+h2.section-title .num {
+  color: #cfcfcf;
+  font-weight: 800;
+  margin-right: 14px;
+}
+section.numbered h3 {
+  font-size: 13pt;
+  font-weight: 700;
+  margin: 20px 0 8px;
+}
+.lead {
+  border-left: 3px solid #ccc;
+  padding: 2px 0 2px 14px;
+  color: #333;
+  margin: 0 0 18px;
+  page-break-after: avoid;
+}
+
+/* ---------- Cards de KPI ---------- */
+.kpi-grid {
+  display: flex;
+  gap: 10px;
+  margin: 14px 0 22px;
+  flex-wrap: wrap;
+}
+.kpi {
+  flex: 1 1 0;
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+.kpi .label {
+  font-size: 8.5pt;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.kpi .value {
+  font-size: 16pt;
+  font-weight: 800;
+  color: #111;
+  line-height: 1.1;
+  overflow-wrap: normal;
+  word-break: keep-all;
+}
+.kpi .hint {
+  font-size: 8.5pt;
+  color: #777;
+  margin-top: 3px;
+}
+
+/* ---------- Insight box ---------- */
+.insight {
+  background: var(--color-bg-card);
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin: 12px 0;
+  font-size: 10pt;
+  color: #333;
+  border-left: 3px solid var(--color-primary);
+  page-break-inside: avoid;
+}
+.insight strong { color: #111; }
+
+/* ---------- Imagens / gráficos ---------- */
+.chart {
+  margin: 8px 0 14px;
+  text-align: center;
+  page-break-inside: avoid;
+}
+.chart img { max-width: 100%; height: auto; }
+.chart .caption {
+  font-size: 8.5pt;
+  color: #777;
+  margin-top: 4px;
+  font-style: italic;
 }

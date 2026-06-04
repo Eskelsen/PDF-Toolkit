@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>{{ titulo }}</title>
+<style>{% include "_shared/styles.css" %}
+  /* Corpo do documento livre: H1 do markdown vira "parte" (banner de página),
+     H2 vira seção com page-break, H3 fica como subtítulo. */
+  article.doc-body h1 {
+    page-break-before: always;
+    page-break-after: avoid;
+    text-align: center;
+    font-size: 32pt; font-weight: 800;
+    margin: 80mm 0 0;
+    color: var(--color-text);
+    letter-spacing: 0.3pt;
+    border: none; padding: 0 0 16px;
+  }
+  article.doc-body h1::after {
+    content: ""; display: block;
+    width: 60mm; height: 2px;
+    background: var(--color-primary);
+    margin: 16px auto 0;
+  }
+  article.doc-body h2 {
+    font-size: 22pt; font-weight: 800;
+    margin: 0 0 18px; line-height: 1.1;
+    border: none; padding: 0;
+    color: var(--color-text);
+    page-break-before: always;
+    page-break-after: avoid;
+  }
+  article.doc-body > h2:first-of-type,
+  article.doc-body > p:first-of-type + h2 { page-break-before: auto; }
+  article.doc-body h3 {
+    font-size: 13pt; font-weight: 700;
+    margin: 22px 0 8px;
+    color: var(--color-text);
+    border: none; padding: 0;
+  }
+  article.doc-body h4 {
+    font-size: 11.5pt; font-weight: 700;
+    margin: 14px 0 4px;
+  }
+  article.doc-body blockquote {
+    border-left: 3px solid var(--color-primary);
+    margin: 12px 0; padding: 6px 14px;
+    background: var(--color-bg-card);
+    color: #333;
+  }
+  article.doc-body blockquote p { margin: 0; }
+  article.doc-body ul, article.doc-body ol {
+    margin: 6px 0 12px; padding-left: 22px;
+  }
+  article.doc-body li { margin-bottom: 3px; }
+  article.doc-body pre {
+    background: #f6f8fa;
+    border: 1px solid var(--color-border-soft);
+    border-radius: 4px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    font-size: 9pt; line-height: 1.4;
+    margin: 10px 0;
+    page-break-inside: avoid;
+  }
+  article.doc-body pre code { background: none; padding: 0; font-size: inherit; }
+  article.doc-body hr {
+    border: none; border-top: 1px solid var(--color-border-soft);
+    margin: 24px 0;
+  }
+  article.doc-body table { font-size: 9pt; }
+  article.doc-body table th { font-size: 8pt; }
+</style>
+</head>
+<body>
+
+{# ---------- Capa ---------- #}
+<div class="cover">
+  {% if empresa and empresa.logo_path %}<img class="logo" src="{{ empresa.logo_path }}" alt="">{% endif %}
+  <div class="title-area">
+    <div class="blocks">
+      {% for c in estilo.blocos_capa %}<span style="background:{{ c }}"></span>{% endfor %}
+    </div>
+    <h1 class="cover-title">{{ titulo }}</h1>
+    {% if subtitulo %}<div class="subtitle">{{ subtitulo }}</div>{% endif %}
+  </div>
+  <div class="meta">
+    {% if kind %}<div class="kind">{{ kind }}</div>{% endif %}
+    {% if data_extenso %}<div class="lines">{{ data_extenso }}</div>{% endif %}
+    {% if autor %}<div class="company">{{ autor }}</div>{% endif %}
+  </div>
+</div>
+
+{# ---------- Sumário ---------- #}
+{% if sections %}
+<div class="toc">
+  <h2>Sumário</h2>
+  <ul>
+    {% for s in sections %}
+    <li><span class="num">{{ "%02d"|format(loop.index) }}</span>{{ s }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{# ---------- Corpo (markdown convertido para HTML) ---------- #}
+<article class="doc-body">
+{{ body_html|safe }}
+</article>
+
+</body>
+</html>

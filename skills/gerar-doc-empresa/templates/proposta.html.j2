@@ -4,66 +4,121 @@
 <meta charset="utf-8">
 <title>Proposta {{ numero }} — {{ empresa.nome }}</title>
 <style>{% include "_shared/styles.css" %}
-  :root {
-    --color-primary: {{ estilo.cor_primaria }};
-    --color-secondary: {{ estilo.cor_secundaria }};
-    --font-main: "{{ estilo.fonte_principal }}", system-ui, sans-serif;
+  .investimento {
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-primary);
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin: 14px 0 8px;
+    page-break-inside: avoid;
   }
-  .capa { min-height: 240mm; display: flex; flex-direction: column; justify-content: space-between; padding: 30mm 0; }
-  .capa h1 { font-size: 32pt; }
-  .capa .cliente { font-size: 16pt; color: var(--color-text); margin-top: 12px; }
+  .investimento .desc { color: #444; margin: 0 0 8px; }
+  .investimento .valor {
+    font-size: 22pt; font-weight: 800; color: var(--color-primary);
+    line-height: 1.1; margin: 0;
+  }
+  .assinatura { margin-top: 80px; }
+  .assinatura .linha {
+    border-top: 1px solid #333; width: 70mm;
+    padding-top: 4px; margin-top: 50px;
+  }
 </style>
 </head>
 <body>
 
-<section class="capa">
-  <header>
-    {% if empresa.logo_path %}<img src="{{ empresa.logo_path }}" style="max-height: 60px;">{% endif %}
-  </header>
-  <div>
-    <div class="small muted">Proposta nº {{ numero }} · {{ data_extenso }}</div>
-    <h1>{{ titulo }}</h1>
-    <div class="cliente">Preparada para <strong>{{ cliente.nome }}</strong></div>
+{# ---------- Capa ---------- #}
+<div class="cover">
+  {% if empresa.logo_path %}<img class="logo" src="{{ empresa.logo_path }}" alt="{{ empresa.nome }}">{% endif %}
+  <div class="title-area">
+    <div class="blocks">
+      {% for c in estilo.blocos_capa %}<span style="background:{{ c }}"></span>{% endfor %}
+    </div>
+    <h1 class="cover-title">{{ titulo }}</h1>
+    <div class="subtitle">Preparada para <strong>{{ cliente.nome }}</strong></div>
   </div>
-  <footer class="small muted">
-    {{ empresa.razao_social }} · {{ empresa.email }} · {{ empresa.site }}
-  </footer>
+  <div class="meta">
+    <div class="kind">{{ kind|default("Proposta comercial") }} nº {{ numero }}</div>
+    {% if validade %}<div class="lines">Validade: {{ validade }}</div>{% endif %}
+    <div class="lines">{{ data_extenso }}</div>
+    <div class="company">{{ empresa.razao_social }}</div>
+  </div>
+</div>
+
+{# ---------- Sumário ---------- #}
+{% if sections %}
+<div class="toc">
+  <h2>Sumário</h2>
+  <ul>
+    {% for s in sections %}
+    <li><span class="num">{{ "%02d"|format(loop.index) }}</span>{{ s }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{# ---------- 01 Contexto ---------- #}
+<section class="numbered first">
+  <h2 class="section-title"><span class="num">01</span>Contexto</h2>
+  <div class="lead">{{ contexto|safe }}</div>
 </section>
 
-<div class="page-break"></div>
+{# ---------- 02 Escopo proposto ---------- #}
+<section class="numbered">
+  <h2 class="section-title"><span class="num">02</span>Escopo proposto</h2>
+  {{ escopo|safe }}
+</section>
 
-<h2>1. Contexto</h2>
-{{ contexto }}
+{# ---------- 03 Entregáveis ---------- #}
+{% if entregaveis %}
+<section class="numbered">
+  <h2 class="section-title"><span class="num">03</span>Entregáveis</h2>
+  <ul>{% for e in entregaveis %}<li>{{ e }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
 
-<h2>2. Escopo proposto</h2>
-{{ escopo }}
+{# ---------- 04 Cronograma ---------- #}
+{% if cronograma %}
+<section class="numbered">
+  <h2 class="section-title"><span class="num">04</span>Cronograma</h2>
+  <table>
+    <thead><tr><th>Fase</th><th>Duração</th><th>Entrega</th></tr></thead>
+    <tbody>
+      {% for f in cronograma %}
+      <tr><td><strong>{{ f.fase }}</strong></td><td>{{ f.duracao }}</td><td>{{ f.entrega }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
 
-<h2>3. Entregáveis</h2>
-<ul>{% for e in entregaveis %}<li>{{ e }}</li>{% endfor %}</ul>
-
-<h2>4. Cronograma</h2>
-<table>
-  <thead><tr><th>Fase</th><th>Duração</th><th>Entrega</th></tr></thead>
-  <tbody>{% for f in cronograma %}<tr><td>{{ f.fase }}</td><td>{{ f.duracao }}</td><td>{{ f.entrega }}</td></tr>{% endfor %}</tbody>
-</table>
-
-<h2>5. Investimento</h2>
-<p>{{ valor_descricao }}</p>
-<p style="font-size: 18pt; color: var(--color-primary);"><strong>{{ valor_total|format_moeda }}</strong></p>
-
-<h2>6. Condições</h2>
-<p><strong>Pagamento:</strong> {{ condicoes_pagamento }}</p>
-<p><strong>Validade desta proposta:</strong> {{ validade }}</p>
-{% if observacoes %}<p>{{ observacoes }}</p>{% endif %}
-
-<footer class="doc-footer" style="margin-top: 60px;">
-  <div>{{ doc_empresa.cidade_padrao }}, {{ data_extenso }}.</div>
-  <div style="margin-top: 50px;">
-    {% if doc_empresa.assinatura_path %}<img src="{{ doc_empresa.assinatura_path }}" style="height: 40px;"><br>{% endif %}
-    ____________________________<br>
-    <strong>{{ responsavel.nome }}</strong> — {{ responsavel.cargo }}<br>
-    {{ empresa.razao_social }}
+{# ---------- 05 Investimento ---------- #}
+<section class="numbered">
+  <h2 class="section-title"><span class="num">05</span>Investimento</h2>
+  <div class="investimento">
+    {% if valor_descricao %}<p class="desc">{{ valor_descricao }}</p>{% endif %}
+    <p class="valor">{{ valor_total|format_moeda }}</p>
   </div>
+</section>
+
+{# ---------- 06 Condições ---------- #}
+<section class="numbered">
+  <h2 class="section-title"><span class="num">06</span>Condições</h2>
+  <p><strong>Pagamento:</strong> {{ condicoes_pagamento }}</p>
+  <p><strong>Validade desta proposta:</strong> {{ validade }}</p>
+  {% if observacoes %}<p>{{ observacoes }}</p>{% endif %}
+
+  <div class="assinatura">
+    <div>{{ doc_empresa.cidade_padrao }}, {{ data_extenso }}.</div>
+    <div class="linha">
+      {% if doc_empresa.assinatura_path %}<img src="{{ doc_empresa.assinatura_path }}" style="height: 40px; display:block; margin-bottom:-22px;">{% endif %}
+      <strong>{{ responsavel.nome }}</strong> — {{ responsavel.cargo }}<br>
+      <span class="small muted">{{ empresa.razao_social }}</span>
+    </div>
+  </div>
+</section>
+
+<footer class="doc-footer">
+  {{ empresa.razao_social }} — CNPJ {{ empresa.cnpj }} · {{ empresa.email }} · {{ empresa.site }}
 </footer>
 
 </body>
